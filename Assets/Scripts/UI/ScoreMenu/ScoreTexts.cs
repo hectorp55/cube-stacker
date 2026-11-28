@@ -44,11 +44,11 @@ public class ScoreTexts : MonoBehaviour
 
     private void TryAndReportScore()
     {
-        // If gamecenter is active report score
-        if (gameCenter)
+        // Report the score from the round just played. Game Center keeps
+        // each player's best score itself, so we never submit the saved high score.
+        if (gameCenter && gameManager)
         {
-            int highScore = Save.GetHighScore();
-            gameCenter.TryToReportScoreToLeaderboards(highScore);
+            gameCenter.TryToReportScoreToLeaderboards(gameManager.Score);
         }
     }
 
