@@ -28,6 +28,7 @@ public static class TrackingAuthorizationPostProcess
         var project = new PBXProject();
         project.ReadFromFile(projectPath);
         project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "AppTrackingTransparency.framework", true);
+        project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "AdSupport.framework", false);
         project.WriteToFile(projectPath);
     }
 }

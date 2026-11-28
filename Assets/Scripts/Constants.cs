@@ -78,6 +78,16 @@ public class Scenes
     public const string SETTINGS_SCENE = "SettingsScene";
 }
 
+// Screen names reported to Firebase Analytics
+public class Screens
+{
+    public const string MAIN_MENU = "MainMenu";
+    public const string GAMEPLAY = "Gameplay";
+    public const string GAME_OVER = "GameOver";
+    public const string STATS = "Stats";
+    public const string SETTINGS = "Settings";
+}
+
 public class AnimationNames
 {
     public const string PLACED = "Placed";

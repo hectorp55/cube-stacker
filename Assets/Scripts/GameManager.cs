@@ -97,6 +97,8 @@ public class GameManager : Singleton
         StatsRecorder.RecordNewGame();
         // Hide all UI buttons so they dont accidetally get pressed
         disableUiElements();
+        // Record that the player moved from the menu into a round
+        AnalyticsManager.RecordScreen(Screens.GAMEPLAY);
         // set active game state
         IsGameActive = true;
         // start the actual game movement

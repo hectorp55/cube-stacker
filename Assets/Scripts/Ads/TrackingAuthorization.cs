@@ -15,7 +15,19 @@ public static class TrackingAuthorization
     [DllImport("__Internal")] private static extern int _TrackingAuthorizationStatus();
     [DllImport("__Internal")] private static extern void _RequestTrackingAuthorization();
     [DllImport("__Internal")] private static extern int _IsTrackingRequestComplete();
+    [DllImport("__Internal")] private static extern string _AdvertisingIdentifier();
 #endif
+
+    // The device's advertising ID, used to register it as a test device in LevelPlay.
+    // Returns null outside an iOS device.
+    public static string AdvertisingId()
+    {
+#if UNITY_IOS && !UNITY_EDITOR
+        return _AdvertisingIdentifier();
+#else
+        return null;
+#endif
+    }
 
     // Shows the prompt if the player hasn't answered it yet, and waits for their answer
     public static IEnumerator Request()

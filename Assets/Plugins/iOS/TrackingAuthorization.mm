@@ -1,4 +1,5 @@
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
+#import <AdSupport/AdSupport.h>
 
 // Native side of TrackingAuthorization.cs: asks iOS for App Tracking Transparency permission.
 static bool s_RequestComplete = false;
@@ -29,6 +30,14 @@ extern "C"
         {
             s_RequestComplete = true;
         }
+    }
+
+    // The device's advertising ID (IDFA). All zeros unless the player allowed tracking.
+    // strdup because Unity frees the returned string.
+    const char* _AdvertisingIdentifier()
+    {
+        NSString* idfa = [[[ASIdentifierManager sharedManager] advertisingIdentifier] UUIDString];
+        return strdup([idfa UTF8String]);
     }
 
     int _IsTrackingRequestComplete()

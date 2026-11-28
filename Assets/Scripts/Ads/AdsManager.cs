@@ -32,6 +32,8 @@ public class AdsManager : Singleton
         if (Debug.isDebugBuild)
         {
             LevelPlay.SetMetaData("is_test_suite", "enable");
+            // Copy this from the Xcode console to register the phone as a LevelPlay test device
+            Debug.Log($"[LevelPlaySample] Advertising ID: {TrackingAuthorization.AdvertisingId()}");
         }
 
         LevelPlay.OnInitSuccess += SdkInitializationCompletedEvent;
