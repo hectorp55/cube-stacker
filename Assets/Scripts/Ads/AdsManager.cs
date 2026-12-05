@@ -25,6 +25,24 @@ public class AdsManager : Singleton
 
         DontDestroyOnLoad(gameObject);
 
+        RemoveAdsPurchase.OnOwnedChanged += OnRemoveAdsOwnedChanged;
+
+        // After a reinstall the saved purchase is gone, so give the App Store a moment to say
+        // whether this Apple ID already bought Remove Ads before starting any ads
+        float waited = 0f;
+        while (!RemoveAdsPurchase.IsEntitlementChecked && waited < RemoveAdsPurchase.MAX_ENTITLEMENT_WAIT_SECONDS)
+        {
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        // Paid for no ads: skip the tracking prompt and never start the ads SDK
+        if (RemoveAdsPurchase.IsOwned)
+        {
+            Debug.Log("[AdsManager] Remove Ads owned, ads are off");
+            yield break;
+        }
+
         // Ask for tracking permission before the ads SDK starts, so it can use the answer
         yield return TrackingAuthorization.Request();
 
@@ -49,12 +67,15 @@ public class AdsManager : Singleton
 
         LevelPlay.OnInitSuccess -= SdkInitializationCompletedEvent;
         LevelPlay.OnInitFailed -= SdkInitializationFailedEvent;
+        RemoveAdsPurchase.OnOwnedChanged -= OnRemoveAdsOwnedChanged;
         interstitialAd?.DestroyAd();
     }
 
     // Called on every game over. Shows the preloaded ad once enough rounds have passed.
     public void LaunchInterstitialAd()
     {
+        if (RemoveAdsPurchase.IsOwned) return;
+
         roundsSinceLastAd += 1;
 
         if (roundsSinceLastAd >= ROUNDS_PER_AD)
@@ -75,7 +96,9 @@ public class AdsManager : Singleton
 
     private void EnableAds()
     {
-        // TODO: block the ad setup if they paid the no ads cost
+        // They may have bought Remove Ads while the SDK was starting up
+        if (RemoveAdsPurchase.IsOwned) return;
+
         CreateInterstitialAd();
         // Preload so the ad is ready the moment it's needed
         LoadInterstitialAd();
@@ -96,21 +119,36 @@ public class AdsManager : Singleton
     }
 
     private void LoadInterstitialAd() {
+        if (RemoveAdsPurchase.IsOwned) return;
         interstitialAd?.LoadAd();
     }
 
     private void ShowInterstitialAd() {
         //Show InterstitialAd, check if the ad is ready before showing
-        if (interstitialAd != null && interstitialAd.IsAdReady())
+        if (!RemoveAdsPurchase.IsOwned && interstitialAd != null && interstitialAd.IsAdReady())
         {
             interstitialAd.ShowAd();
             roundsSinceLastAd = 0;
         }
     }
 
+    // Stops ads straight away when Remove Ads is bought or restored mid-session.
+    // A refund only brings ads back on the next launch.
+    private void DisableAds()
+    {
+        CancelInvoke(nameof(LoadInterstitialAd));
+        interstitialAd?.DestroyAd();
+        interstitialAd = null;
+    }
+
     // ===========================================================
     // Event Handlers
     // ===========================================================
+
+    void OnRemoveAdsOwnedChanged(bool owned)
+    {
+        if (owned) DisableAds();
+    }
 
     void SdkInitializationCompletedEvent(LevelPlayConfiguration config)
     {

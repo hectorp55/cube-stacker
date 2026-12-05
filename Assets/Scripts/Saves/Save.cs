@@ -18,6 +18,8 @@ public class SaveProperties
     public const string MasterVolume = "MasterVolume";
     public const string SoundFxVolume = "SoundFxVolume";
     public const string MusicVolume = "MusicVolume";
+    // 1 once the player owns the Remove Ads purchase
+    public const string RemoveAdsOwned = "RemoveAdsOwned";
 }
 
 public class Save
@@ -39,6 +41,7 @@ public class Save
         { SaveProperties.MasterVolume, 100 },
         { SaveProperties.SoundFxVolume, 100 },
         { SaveProperties.MusicVolume, 100 },
+        { SaveProperties.RemoveAdsOwned, 0 },
     };
 
     // ===========================================================
